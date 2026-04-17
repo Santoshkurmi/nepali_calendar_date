@@ -1,0 +1,5234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नेपाली पात्रो 2083 — Nepali Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface2: #f0f0f3;
+    --border: #e0e0e6;
+    --border-light: #ebebef;
+    --text: #1a1a2e;
+    --text-dim: #5a5a72;
+    --text-muted: #9090a8;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --holiday: #dc2626;
+    --holiday-bg: #fef2f2;
+    --holiday-border: #fecaca;
+    --saturday: #d97706;
+    --saturday-bg: #fffbeb;
+    --saturday-border: #fde68a;
+    --event-tag: #e0e7ff;
+    --event-tag-text: #3730a3;
+    --holiday-tag: #fee2e2;
+    --holiday-tag-text: #991b1b;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══ HEADER ═══ */
+  .header {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 40%, #818cf8 100%);
+    padding: 36px 24px 32px;
+    text-align: center;
+    color: #fff;
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .header .subtitle {
+    font-size: 0.9rem;
+    opacity: 0.85;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  /* ═══ TOOLBAR ═══ */
+  .toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-value.hol { color: var(--holiday); }
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-top: 1px;
+  }
+  .toolbar-sep {
+    width: 1px;
+    height: 32px;
+    background: var(--border);
+  }
+
+  /* ═══ LANGUAGE TOGGLE ═══ */
+  .lang-toggle {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .lang-btn {
+    padding: 7px 18px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 18px;
+  }
+
+  /* ═══ MONTH NAV ═══ */
+  .month-nav {
+    display: flex;
+    gap: 6px;
+    padding: 14px 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .month-btn {
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .month-btn:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .month-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+  }
+
+  /* ═══ LEGEND ═══ */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    padding: 10px 20px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .legend-dot.hol { background: var(--holiday); }
+  .legend-dot.sat { background: var(--saturday); }
+  .legend-dot.evt { background: var(--accent); }
+
+  /* ═══ CALENDAR GRID ═══ */
+  .calendar-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+  .month-section {
+    margin-bottom: 16px;
+  }
+  .month-header {
+    text-align: center;
+    padding: 28px 0 14px;
+  }
+  .month-header h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .month-header .month-stats {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .cal-weekdays span {
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 0;
+  }
+  .cal-weekdays span:last-child { color: var(--saturday); }
+  .cal-weekdays span:first-child { color: var(--holiday); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    align-items: start;
+  }
+
+  /* ═══ DAY CELL ═══ */
+  .day-cell {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    min-height: 100px;
+    transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .day-cell:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .day-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    min-height: 0;
+  }
+  .day-cell.empty:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .day-cell.holiday {
+    background: var(--holiday-bg);
+    border-color: var(--holiday-border);
+  }
+  .day-cell.holiday:hover { border-color: var(--holiday); }
+  .day-cell.saturday {
+    background: var(--saturday-bg);
+    border-color: var(--saturday-border);
+  }
+  .day-cell.saturday:hover { border-color: var(--saturday); }
+
+  .day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .day-num {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+  .day-cell.holiday .day-num { color: var(--holiday); }
+  .day-cell.saturday .day-num { color: var(--saturday); }
+
+  .day-ad {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .day-badge {
+    display: inline-block;
+    font-size: 0.55rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--holiday-tag);
+    color: var(--holiday-tag-text);
+  }
+
+  /* ═══ EVENT LIST ═══ */
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .event-item {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: var(--text-dim);
+    padding: 3px 6px;
+    background: var(--event-tag);
+    color: var(--event-tag-text);
+    border-radius: 4px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+  .event-item.hol-evt {
+    background: var(--holiday-tag);
+    color: var(--holiday-tag-text);
+    font-weight: 600;
+  }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 900px) {
+    .day-cell { min-height: 70px; padding: 6px; }
+    .day-num { font-size: 1rem; }
+    .event-item { font-size: 0.6rem; padding: 2px 4px; }
+    .month-btn { padding: 5px 10px; font-size: 0.7rem; }
+    .header h1 { font-size: 1.6rem; }
+    .toolbar { gap: 12px; }
+  }
+  @media (max-width: 600px) {
+    .cal-grid { gap: 3px; }
+    .day-cell { padding: 4px; min-height: 60px; }
+    .day-num { font-size: 0.85rem; }
+    .day-ad { display: none; }
+    .event-item { font-size: 0.55rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>नेपाली पात्रो २०८३</h1>
+  <div class="subtitle">Nepali Calendar 2083 BS — Yearly Overview</div>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <div class="stat"><div class="stat-value" id="s-total">0</div><div class="stat-label">Days</div></div>
+  <div class="stat"><div class="stat-value hol" id="s-holiday">0</div><div class="stat-label">Holidays</div></div>
+  <div class="stat"><div class="stat-value" id="s-work">0</div><div class="stat-label">Working</div></div>
+  <div class="stat"><div class="stat-value" id="s-events">0</div><div class="stat-label">Events</div></div>
+  <div class="toolbar-sep"></div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en">English</button>
+    <button class="lang-btn" data-lang="ne">नेपाली</button>
+  </div>
+</div>
+
+<nav class="month-nav" id="month-nav"></nav>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot hol"></span> Holiday</div>
+  <div class="legend-item"><span class="legend-dot sat"></span> Saturday</div>
+  <div class="legend-item"><span class="legend-dot evt"></span> Event</div>
+</div>
+
+<div class="calendar-container" id="calendar-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// 📅 PASTE YOUR JSON DATA BELOW (replace the {})
+// ═══════════════════════════════════════════════════
+const DATA={
+  "2083-01-01": {
+    "ad": "2026-04-14",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "नववर्षारम्भ",
+        "en": "Nepali New Year Start"
+      },
+      {
+        "ne": "वैशाख संक्रान्ति",
+        "en": "Baishakh Sankranti"
+      },
+      {
+        "ne": "वैष्णावानां वरुथिनी एकादशी व्रत",
+        "en": "Baishnavam Barudhini Ekadashi"
+      },
+      {
+        "ne": "टोखाको सपन तीर्थमास्नान",
+        "en": "Snan in Tokha's Sapan Tirtha"
+      },
+      {
+        "ne": "भ.पु विश्वध्वजपातनम्",
+        "en": "Bhaktapur Bishwodhwojpatanam"
+      },
+      {
+        "ne": "सिरुवा पर्व",
+        "en": "Siruwa Parva"
+      }
+    ]
+  },
+  "2083-01-02": {
+    "ad": "2026-04-15",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "टोखा चन्देश्वरी जात्रा",
+        "en": "Tokha Chandeshwori Jatra"
+      },
+      {
+        "ne": "भक्तपुर महाकाली-महालक्ष्मी जात्रा",
+        "en": "Bhaktapur Mahakali-Mahaalaxmi Jatra"
+      },
+      {
+        "ne": "मध्यपुर (ठिमी) बालकुमारी जात्रा",
+        "en": "Madhyapur (Thimi) Balkumari Jatra"
+      },
+      {
+        "ne": "जिब्रो छेड्ने जात्रा",
+        "en": "Jibro Chedne Jatra"
+      },
+      {
+        "ne": "सिन्दुर जात्रा",
+        "en": "Sindoor Jatra"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय आरोग्य दिवस",
+        "en": "International Wellness Day"
+      }
+    ]
+  },
+  "2083-01-03": {
+    "ad": "2026-04-16",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "भक्तपुर ब्रह्मायणी यात्रा",
+        "en": "Bramhani Yatra in Bhaktapur"
+      },
+      {
+        "ne": "माताति च:ह्रे पूजा",
+        "en": "Matati Chah:re Puja"
+      }
+    ]
+  },
+  "2083-01-04": {
+    "ad": "2026-04-17",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मातातीर्थ औंसी - आमाको मुख हेर्ने",
+        "en": "Mata Tirtha Aausi – Mothers Day"
+      },
+      {
+        "ne": "भक्तपुरमा छुमा गणेश यात्रा",
+        "en": "Chhuma Ganesh Jatra in Bhaktapur"
+      },
+      {
+        "ne": "चांगुनारायणमा छिन्नमस्ता किलेश्वोर मूलरथ जात्रा",
+        "en": "Changunarayan Chinnamasta Killeswor Mulrath jaatraa"
+      }
+    ]
+  },
+  "2083-01-05": {
+    "ad": "2026-04-18",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व सम्पदा दिवस",
+        "en": "World Heritage Day"
+      },
+      {
+        "ne": "ल.पु. मत्स्येन्द्रनाथलाई रथारोहण गर्ने",
+        "en": "La. Pu. Matsyendranathlai Ratharohan garne"
+      },
+      {
+        "ne": "ललितपुर मत्स्येन्द्रनाथ रथारोहण",
+        "en": "Lalitpur Matsyendranath Ratharohan"
+      },
+      {
+        "ne": "बिस्का जात्रा समाप्ति",
+        "en": "Biska Jatra Ends"
+      }
+    ]
+  },
+  "2083-01-06": {
+    "ad": "2026-04-19",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "परशुराम जयन्ती",
+        "en": "Parashuram Jayanti"
+      }
+    ]
+  },
+  "2083-01-07": {
+    "ad": "2026-04-20",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अक्षय तृतीया",
+        "en": "Akshaya Tritiya"
+      },
+      {
+        "ne": "त्रेतायुगादी",
+        "en": "Tretayugadi"
+      }
+    ]
+  },
+  "2083-01-08": {
+    "ad": "2026-04-21",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "छन्द दिवस",
+        "en": "National Rhyme Day"
+      },
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      },
+      {
+        "ne": "ल.पु. मत्स्येन्द्रनाथ रथ जात्रा सुरु",
+        "en": "La. Pu. Matsyandranath Raath Jatra Start"
+      },
+      {
+        "ne": "आद्यगुरु शंकराचार्य जयन्ती",
+        "en": "Adhyaguru Shankaracharya Jayanti"
+      }
+    ]
+  },
+  "2083-01-09": {
+    "ad": "2026-04-22",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय पृथ्वी दिवस",
+        "en": "World Earth Day"
+      },
+      {
+        "ne": "रामानुजाचार्य जयन्ती",
+        "en": "Ramanujacharya Jayanti"
+      }
+    ]
+  },
+  "2083-01-10": {
+    "ad": "2026-04-23",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व पुस्तक तथा प्रतिलिपि अधिकार दिवस",
+        "en": "World Book and Copyright Day"
+      },
+      {
+        "ne": "पासाङ ल्हामु स्मृति दिवस",
+        "en": "Pasang Lhamu Smriti Diwas"
+      },
+      {
+        "ne": "गंगोत्पत्त / गङ्गा सप्तमी",
+        "en": "Gangotpatti /Gangaa Saptami"
+      }
+    ]
+  },
+  "2083-01-11": {
+    "ad": "2026-04-24",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पशुपतिनाथमा दमन पुष्पार्पण",
+        "en": "Pashupatinathma daman pusparpan"
+      },
+      {
+        "ne": "लोकतन्त्र दिवस",
+        "en": "Loktantra Diwas"
+      }
+    ]
+  },
+  "2083-01-12": {
+    "ad": "2026-04-25",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "औलो दिवस",
+        "en": "Malaria Awareness Day"
+      },
+      {
+        "ne": "सीता जयन्ती",
+        "en": "Sita Jayanti"
+      }
+    ]
+  },
+  "2083-01-13": {
+    "ad": "2026-04-26",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व बौद्धिक सम्पत्ति दिवस",
+        "en": "World Intellectual Property Day"
+      }
+    ]
+  },
+  "2083-01-14": {
+    "ad": "2026-04-27",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मोहिनी एकादशी व्रत",
+        "en": "Mohini Ekadashi Brata"
+      }
+    ]
+  },
+  "2083-01-15": {
+    "ad": "2026-04-28",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राष्ट्रिय चिया दिवस",
+        "en": "National Tea Day"
+      }
+    ]
+  },
+  "2083-01-16": {
+    "ad": "2026-04-29",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय नृत्य दिवस",
+        "en": "International Dance Day"
+      }
+    ]
+  },
+  "2083-01-17": {
+    "ad": "2026-04-30",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "नृसिंह जयन्ती",
+        "en": "Narasimha Jayanti"
+      }
+    ]
+  },
+  "2083-01-18": {
+    "ad": "2026-05-01",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "उभौली पर्व",
+        "en": "Ubhauli Parba"
+      },
+      {
+        "ne": "बुद्ध जयन्ती",
+        "en": "Buddha Jayanti"
+      },
+      {
+        "ne": "श्रमिक दिवस",
+        "en": "International Labour Day"
+      },
+      {
+        "ne": "चण्डी पूर्णिमा",
+        "en": "Chandi Purnima"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "कूर्म जयन्ती",
+        "en": "Kurma Jayanti"
+      },
+      {
+        "ne": "गोरखनाथ जयन्ती",
+        "en": "Gorakhnath Jayanti"
+      },
+      {
+        "ne": "बैशाख स्नान समाप्ति",
+        "en": "Baisakh Snan Ends"
+      }
+    ]
+  },
+  "2083-01-19": {
+    "ad": "2026-05-02",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-01-20": {
+    "ad": "2026-05-03",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय प्रेस स्वतन्त्रता दिवस",
+        "en": "World Press Freedom Day"
+      }
+    ]
+  },
+  "2083-01-21": {
+    "ad": "2026-05-04",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-01-22": {
+    "ad": "2026-05-05",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      }
+    ]
+  },
+  "2083-01-23": {
+    "ad": "2026-05-06",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-01-24": {
+    "ad": "2026-05-07",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "समाज सुधार दिवस (किराँत)",
+        "en": "Samaj Sudhar Diwas(Kirat)"
+      },
+      {
+        "ne": "भाषा दिवस",
+        "en": "Language Day"
+      },
+      {
+        "ne": "राष्ट्रिय पत्रकारिता दिवस",
+        "en": "National Journalism Day"
+      }
+    ]
+  },
+  "2083-01-25": {
+    "ad": "2026-05-08",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रेडक्रस दिवस",
+        "en": "Red Cross Day"
+      },
+      {
+        "ne": "विश्व स्मृति एवं मेलमिलाप दिवस",
+        "en": "World Remembrance and Reconciliation Day"
+      }
+    ]
+  },
+  "2083-01-26": {
+    "ad": "2026-05-09",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "कानून दिवस",
+        "en": "Law Day"
+      },
+      {
+        "ne": "विश्व स्मृति एवं मेलमिलाप दिवस",
+        "en": "World Remembrance and Reconciliation Day"
+      }
+    ]
+  },
+  "2083-01-27": {
+    "ad": "2026-05-10",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-01-28": {
+    "ad": "2026-05-11",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "माहिला ज्योतिस संघ स्थापना",
+        "en": "Establishment of Mahila Jyotis Sangh"
+      }
+    ]
+  },
+  "2083-01-29": {
+    "ad": "2026-05-12",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व नर्स दिवस",
+        "en": "International Nursing Day"
+      }
+    ]
+  },
+  "2083-01-30": {
+    "ad": "2026-05-13",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अपरा एकादशी व्रत",
+        "en": "Apara Ekadashi Brata"
+      }
+    ]
+  },
+  "2083-01-31": {
+    "ad": "2026-05-14",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-01": {
+    "ad": "2026-05-15",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय परिवार दिवस",
+        "en": "International Day of Families"
+      },
+      {
+        "ne": "ज्येष्ठ संक्रान्ति",
+        "en": "Jeshta Sankranti"
+      },
+      {
+        "ne": "सिथि च:ह्रे पूजा",
+        "en": "Sithi Chaah:re Puja"
+      }
+    ]
+  },
+  "2083-02-02": {
+    "ad": "2026-05-16",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "शनि जयन्ती",
+        "en": "Shani Jayanti"
+      },
+      {
+        "ne": "वटसावित्री व्रत",
+        "en": "Watsabitri Brata"
+      }
+    ]
+  },
+  "2083-02-03": {
+    "ad": "2026-05-17",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व उच्च रक्तचाप दिवस",
+        "en": "World Hypertension Day"
+      },
+      {
+        "ne": "विश्व दूरसञ्चार तथा सूचना समाज दिवस",
+        "en": "World Telecommunication and Information Society Day"
+      },
+      {
+        "ne": "मदन–आश्रीत स्मृति दिवस",
+        "en": "Madan Aashrit Smriti Diwas"
+      },
+      {
+        "ne": "गोसाइँकुण्ड-स्नान आरम्भ",
+        "en": "Gosaikunda Snanarambha"
+      },
+      {
+        "ne": "दशहरा–स्नान आरम्भ",
+        "en": "Dashahara Snanarambha"
+      },
+      {
+        "ne": "गंगा दशहरा स्नान मेला",
+        "en": "Ganga Dashahara Snan Mela"
+      }
+    ]
+  },
+  "2083-02-04": {
+    "ad": "2026-05-18",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-05": {
+    "ad": "2026-05-19",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-06": {
+    "ad": "2026-05-20",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व मौरी दिवस",
+        "en": "World Bee Day"
+      },
+      {
+        "ne": "बकर ईद",
+        "en": "Bakar Eid"
+      }
+    ]
+  },
+  "2083-02-07": {
+    "ad": "2026-05-21",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व संस्कृति दिवस",
+        "en": "World Culture Day"
+      }
+    ]
+  },
+  "2083-02-08": {
+    "ad": "2026-05-22",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय जैविक विविधता दिवस",
+        "en": "International Day for Biological Diversity"
+      }
+    ]
+  },
+  "2083-02-09": {
+    "ad": "2026-05-23",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "युगकवि सिद्धिचरण श्रेष्ठ जन्म-जयन्ति",
+        "en": "Yugakavi Siddhicharan Shrestha's Birth Anniversary"
+      }
+    ]
+  },
+  "2083-02-10": {
+    "ad": "2026-05-24",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-11": {
+    "ad": "2026-05-25",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-12": {
+    "ad": "2026-05-26",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "हत्यामोचन स्नान",
+        "en": "Hatyamochan Snan"
+      },
+      {
+        "ne": "गोसाइँकुण्ड स्नान समाप्ति",
+        "en": "Gosaikunda Snan Ends"
+      }
+    ]
+  },
+  "2083-02-13": {
+    "ad": "2026-05-27",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पद्मिनी एकादशी",
+        "en": "Padmini Ekadashi"
+      }
+    ]
+  },
+  "2083-02-14": {
+    "ad": "2026-05-28",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व महिला स्वास्थ्य दिवस",
+        "en": "International Day of Action for Women's Health"
+      }
+    ]
+  },
+  "2083-02-15": {
+    "ad": "2026-05-29",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "राष्ट्रिय गणतन्त्र दिवस",
+        "en": "Republic Day"
+      },
+      {
+        "ne": "सगरमाथा आरोहण दिवस",
+        "en": "Sagarmatha Diwas"
+      },
+      {
+        "ne": "शान्ति सेना दिवस",
+        "en": "International Day of United Nations Peacekeepers"
+      }
+    ]
+  },
+  "2083-02-16": {
+    "ad": "2026-05-30",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      }
+    ]
+  },
+  "2083-02-17": {
+    "ad": "2026-05-31",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व धुम्रपान विरुद्धको दिवस",
+        "en": "World No Tobacco Day"
+      },
+      {
+        "ne": "अनला पुन्ही",
+        "en": "Anala Punhi"
+      }
+    ]
+  },
+  "2083-02-18": {
+    "ad": "2026-06-01",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "वन उपभोक्ता दिवस",
+        "en": "Forest Users Group Day"
+      },
+      {
+        "ne": "अभिभावक दिवस",
+        "en": "Global Day Of Parents"
+      }
+    ]
+  },
+  "2083-02-19": {
+    "ad": "2026-06-02",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-20": {
+    "ad": "2026-06-03",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व साइकल दिवस",
+        "en": "World Bicycle Day"
+      }
+    ]
+  },
+  "2083-02-21": {
+    "ad": "2026-06-04",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "जातीय भेदभाव तथा छुवाछूत उन्मूलन दिवस",
+        "en": "Day for Elimination of Caste based Discrimination"
+      }
+    ]
+  },
+  "2083-02-22": {
+    "ad": "2026-06-05",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व वातावरण दिवस",
+        "en": "World Environment Day"
+      }
+    ]
+  },
+  "2083-02-23": {
+    "ad": "2026-06-06",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-02-24": {
+    "ad": "2026-06-07",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रवि सप्तमी ब्रत",
+        "en": "Ravi Saptami Brat"
+      }
+    ]
+  },
+  "2083-02-25": {
+    "ad": "2026-06-08",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व महासागर दिवस",
+        "en": "World Oceans Day"
+      }
+    ]
+  },
+  "2083-02-26": {
+    "ad": "2026-06-09",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-27": {
+    "ad": "2026-06-10",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-02-28": {
+    "ad": "2026-06-11",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "परमा एकादशी",
+        "en": "Parama Ekadashi"
+      }
+    ]
+  },
+  "2083-02-29": {
+    "ad": "2026-06-12",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "बालश्रमविरुद्धको दिवस",
+        "en": "World Day Against Child Labour"
+      }
+    ]
+  },
+  "2083-02-30": {
+    "ad": "2026-06-13",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-02-31": {
+    "ad": "2026-06-14",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व रक्तदाता दिवस",
+        "en": "World Blood Donor Day"
+      }
+    ]
+  },
+  "2083-03-01": {
+    "ad": "2026-06-15",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सोमवारे औंसी",
+        "en": "Sombare Ausi"
+      },
+      {
+        "ne": "असार संक्रान्ति",
+        "en": "Asar Sankranti"
+      }
+    ]
+  },
+  "2083-03-02": {
+    "ad": "2026-06-16",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-03": {
+    "ad": "2026-06-17",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व खडेरी राेकथाम दिवस",
+        "en": "World Day to Combat Desertification and Drought"
+      }
+    ]
+  },
+  "2083-03-04": {
+    "ad": "2026-06-18",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-05": {
+    "ad": "2026-06-19",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-06": {
+    "ad": "2026-06-20",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "कुुमार षष्ठी",
+        "en": "Kumar Sasthi"
+      },
+      {
+        "ne": "सिथिनखः",
+        "en": "Sithi Nakha"
+      },
+      {
+        "ne": "भक्तपुरमा चण्डीभगवती जात्रा",
+        "en": "Bha Pu Chandi Bhagawati Jaatraa"
+      },
+      {
+        "ne": "विश्व शरणार्थी दिवस",
+        "en": "World Refugee Day"
+      }
+    ]
+  },
+  "2083-03-07": {
+    "ad": "2026-06-21",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व संगीत दिवस",
+        "en": "World Music Day"
+      },
+      {
+        "ne": "विश्व योग दिवस",
+        "en": "World Yoga Day"
+      },
+      {
+        "ne": "कुमार यात्रा",
+        "en": "Kumar Yatra"
+      },
+      {
+        "ne": "रवि सप्तमी ब्रत",
+        "en": "Ravi Saptami Brat"
+      }
+    ]
+  },
+  "2083-03-08": {
+    "ad": "2026-06-22",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "वायु अष्टमी",
+        "en": "Wayu Astami"
+      },
+      {
+        "ne": "भूमिरज",
+        "en": "Bhumiraja"
+      }
+    ]
+  },
+  "2083-03-09": {
+    "ad": "2026-06-23",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय ओलम्पिक दिवस",
+        "en": "International Olympic Day"
+      }
+    ]
+  },
+  "2083-03-10": {
+    "ad": "2026-06-24",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रामेश्वर पूजा",
+        "en": "Rameshwor Puja"
+      },
+      {
+        "ne": "गंगा पूजा",
+        "en": "Ganga Puja"
+      },
+      {
+        "ne": "वज्रगुरु पद्मसम्भव जयन्ती",
+        "en": "Bajra Guru Parmasambhav Jayanti"
+      }
+    ]
+  },
+  "2083-03-11": {
+    "ad": "2026-06-25",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "तुलसीको बीज रोप्न",
+        "en": "Tulasiko Bijaa  Ropne"
+      },
+      {
+        "ne": "स्मार्तको निर्जला एकादशी व्रत",
+        "en": "Smartako Nirjala Ekadashi Brata"
+      },
+      {
+        "ne": "भूमि पूजा",
+        "en": "Bhumi Puja"
+      }
+    ]
+  },
+  "2083-03-12": {
+    "ad": "2026-06-26",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व लागूपदार्थ ओसार-पसार विरुद्धको दिवस",
+        "en": "International Day against Drug Abuse and Illicit Trafficking"
+      },
+      {
+        "ne": "मत्स्य दर्शन",
+        "en": "Matsya Darshan"
+      }
+    ]
+  },
+  "2083-03-13": {
+    "ad": "2026-06-27",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      },
+      {
+        "ne": "सूक्ष्म, साना र मझौला उद्यम (MSME) दिवस",
+        "en": "Micro, Small, and Medium-sized Enterprises (MSME) Day"
+      }
+    ]
+  },
+  "2083-03-14": {
+    "ad": "2026-06-28",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-15": {
+    "ad": "2026-06-29",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "ज्याःपून्हि",
+        "en": "Jya Punhi"
+      },
+      {
+        "ne": "दही-चिउरा खाने दिन",
+        "en": "Curd and beaten rice eating day"
+      },
+      {
+        "ne": "राष्ट्रिय धान दिवस (रोपईं महोत्सव )",
+        "en": "National Paddy Day(Ropai Mahotsab)"
+      },
+      {
+        "ne": "मष्ट पूर्णिमा",
+        "en": "Masta Purnima"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "कवीर जयन्ती",
+        "en": "Kabir Jayanti"
+      }
+    ]
+  },
+  "2083-03-16": {
+    "ad": "2026-06-30",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-17": {
+    "ad": "2026-07-01",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-18": {
+    "ad": "2026-07-02",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व खेलकुद पत्रकार दिवस",
+        "en": "International Sports Journalists Day"
+      }
+    ]
+  },
+  "2083-03-19": {
+    "ad": "2026-07-03",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-20": {
+    "ad": "2026-07-04",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-03-21": {
+    "ad": "2026-07-05",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-22": {
+    "ad": "2026-07-06",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-23": {
+    "ad": "2026-07-07",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-24": {
+    "ad": "2026-07-08",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "भल-भल अष्टमी",
+        "en": "Bhal-Bhal Astami"
+      },
+      {
+        "ne": "देवपाटनमा त्रिशूलजात्रा",
+        "en": "Devpattanam Trishul Jatra"
+      },
+      {
+        "ne": "बुधाष्टमी व्रत",
+        "en": "Budhashtami Barta"
+      }
+    ]
+  },
+  "2083-03-25": {
+    "ad": "2026-07-09",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "नक्वाःदिसि",
+        "en": "Nakwa:dishi"
+      }
+    ]
+  },
+  "2083-03-26": {
+    "ad": "2026-07-10",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "योगिनी एकादशी व्रत",
+        "en": "Yogini Ekadashi Brata"
+      }
+    ]
+  },
+  "2083-03-27": {
+    "ad": "2026-07-11",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व जनसंख्या दिवस",
+        "en": "World Population Day"
+      },
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      },
+      {
+        "ne": "वैष्णवहरुको योगिनी एकादशी व्रत",
+        "en": "Baishnadevi's Yogani Ekadashi Brat"
+      }
+    ]
+  },
+  "2083-03-28": {
+    "ad": "2026-07-12",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-29": {
+    "ad": "2026-07-13",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "दिलाच:ह्रे पूजा",
+        "en": "Dilacha:rhe Puja"
+      },
+      {
+        "ne": "भानु जयन्ती",
+        "en": "Bhanu Jayanti"
+      },
+      {
+        "ne": "निशी बार्ने",
+        "en": "Nisi Barne"
+      }
+    ]
+  },
+  "2083-03-30": {
+    "ad": "2026-07-14",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-31": {
+    "ad": "2026-07-15",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-03-32": {
+    "ad": "2026-07-16",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "जगन्नाथ रथ जात्रा",
+        "en": "Jagannath Rath Jaatraa"
+      }
+    ]
+  },
+  "2083-04-01": {
+    "ad": "2026-07-17",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "कण्डकारक पूजा",
+        "en": "Kandakarak Puja"
+      },
+      {
+        "ne": "लूतो फाल्ने",
+        "en": "Luto Falne"
+      },
+      {
+        "ne": "गुरिया पर्व (थारूहरूको)",
+        "en": "Guria Parwa (Tharu)"
+      },
+      {
+        "ne": "दक्षिणायन शुरु",
+        "en": "Dakshinaya Start"
+      },
+      {
+        "ne": "श्रावण संक्रान्ति",
+        "en": "Shrawane Sankranti"
+      }
+    ]
+  },
+  "2083-04-02": {
+    "ad": "2026-07-18",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "कमैया मुक्ति दिवस",
+        "en": "Kamaiya Mukti Diwas"
+      }
+    ]
+  },
+  "2083-04-03": {
+    "ad": "2026-07-19",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-04": {
+    "ad": "2026-07-20",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-05": {
+    "ad": "2026-07-21",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सूर्य पूजा",
+        "en": "Surya Puja"
+      },
+      {
+        "ne": "देवपाटनमा गंगामाई रथयात्रा",
+        "en": "Devpatanma Gangamai Rathyatra"
+      }
+    ]
+  },
+  "2083-04-06": {
+    "ad": "2026-07-22",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विपी स्मृति दिवस",
+        "en": "BP Smriti Diwas"
+      },
+      {
+        "ne": "बुधाष्टमी व्रत",
+        "en": "Budhashtami Barta"
+      }
+    ]
+  },
+  "2083-04-07": {
+    "ad": "2026-07-23",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-08": {
+    "ad": "2026-07-24",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मन्वादि",
+        "en": "Manwadi"
+      }
+    ]
+  },
+  "2083-04-09": {
+    "ad": "2026-07-25",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "तुलसी रोपण",
+        "en": "Tulsi Ropan"
+      },
+      {
+        "ne": "चतुर्मास व्रत शुरु",
+        "en": "Chaturmas Brat Starts"
+      },
+      {
+        "ne": "हरिशयनी एकादशी व्रत",
+        "en": "Harisayani Ekadashi Brat"
+      }
+    ]
+  },
+  "2083-04-10": {
+    "ad": "2026-07-26",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "तुलसीपिए",
+        "en": "Tulasipiye"
+      }
+    ]
+  },
+  "2083-04-11": {
+    "ad": "2026-07-27",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-12": {
+    "ad": "2026-07-28",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-13": {
+    "ad": "2026-07-29",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गुरु(व्यास) पूजा",
+        "en": "Guru(Vyas) Puja"
+      },
+      {
+        "ne": "दिल्ला: पुन्ही",
+        "en": "Dilla:Punhi"
+      },
+      {
+        "ne": "गुरु पूर्णिमा",
+        "en": "Guru Purnima"
+      },
+      {
+        "ne": "पुर्णिमा व्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      }
+    ]
+  },
+  "2083-04-14": {
+    "ad": "2026-07-30",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-15": {
+    "ad": "2026-07-31",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "खीर खाने",
+        "en": "Kheer eating day"
+      }
+    ]
+  },
+  "2083-04-16": {
+    "ad": "2026-08-01",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-04-17": {
+    "ad": "2026-08-02",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-18": {
+    "ad": "2026-08-03",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-19": {
+    "ad": "2026-08-04",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-20": {
+    "ad": "2026-08-05",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-21": {
+    "ad": "2026-08-06",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-22": {
+    "ad": "2026-08-07",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-23": {
+    "ad": "2026-08-08",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व भू- संरक्षण दिवस",
+        "en": "World Soil Conservation Day"
+      }
+    ]
+  },
+  "2083-04-24": {
+    "ad": "2026-08-09",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व आदिवासी दिवस",
+        "en": "International Day of the World's Indigenous People"
+      },
+      {
+        "ne": "कामिका एकादशी व्रत",
+        "en": "Kamika Ekadashi"
+      },
+      {
+        "ne": "संस्कृत दिवस",
+        "en": "Sanskrit Day"
+      }
+    ]
+  },
+  "2083-04-25": {
+    "ad": "2026-08-10",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सोम प्रदोष व्रत",
+        "en": "Som Pradosh Brata"
+      }
+    ]
+  },
+  "2083-04-26": {
+    "ad": "2026-08-11",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "घण्टाकर्ण चतुर्दशी (गठेमंगल)",
+        "en": "Ghanta Karna Chaturdashi (Gathemangal)"
+      },
+      {
+        "ne": "गथाँमुग च:ह्रे पूजा",
+        "en": "Gathamuga Chha:rhe Puja"
+      }
+    ]
+  },
+  "2083-04-27": {
+    "ad": "2026-08-12",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय युवा दिवस",
+        "en": "International Youth Day"
+      }
+    ]
+  },
+  "2083-04-28": {
+    "ad": "2026-08-13",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गुँला पर्वशुरु",
+        "en": "Gunlla Parwa Suru"
+      }
+    ]
+  },
+  "2083-04-29": {
+    "ad": "2026-08-14",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-04-30": {
+    "ad": "2026-08-15",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-04-31": {
+    "ad": "2026-08-16",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-01": {
+    "ad": "2026-08-17",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "कल्की जयन्ती",
+        "en": "Kalki Jayanti"
+      },
+      {
+        "ne": "नाग–पञ्चमी",
+        "en": "Naag Panchami"
+      },
+      {
+        "ne": "भाद्र संक्रान्ति",
+        "en": "Bhadra Sankranti"
+      },
+      {
+        "ne": "कीर्तिपुरमा बाघभैरव जात्रा",
+        "en": "Kirtipur Baagbhairab Jaatra"
+      },
+      {
+        "ne": "थारूहरूको गुरही-गुरिया पर्व",
+        "en": "Tharu Guriya Parwa"
+      },
+      {
+        "ne": "वल्केपर्व",
+        "en": "Wolkeparba"
+      }
+    ]
+  },
+  "2083-05-02": {
+    "ad": "2026-08-18",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-03": {
+    "ad": "2026-08-19",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गोस्वामी तुलासीदास जयन्ती",
+        "en": "Goswami Tulsidas Jayanti"
+      },
+      {
+        "ne": "विश्व फोटोग्राफी दिवस",
+        "en": "World Photography Day"
+      }
+    ]
+  },
+  "2083-05-04": {
+    "ad": "2026-08-20",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "यलपञ्चदान",
+        "en": "Yalapanchadana"
+      }
+    ]
+  },
+  "2083-05-05": {
+    "ad": "2026-08-21",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-06": {
+    "ad": "2026-08-22",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-05-07": {
+    "ad": "2026-08-23",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पुत्रदा एकादशी",
+        "en": "Putrada Ekadashi"
+      }
+    ]
+  },
+  "2083-05-08": {
+    "ad": "2026-08-24",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सोम प्रदोष व्रत",
+        "en": "Som Pradosh Brata"
+      },
+      {
+        "ne": "बहिध्यब्बोय",
+        "en": "Bahidhyabhaboye"
+      }
+    ]
+  },
+  "2083-05-09": {
+    "ad": "2026-08-25",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राष्ट्रिय धर्मसभा दिवस",
+        "en": "Rastriya Dharma Sabha Diwas"
+      },
+      {
+        "ne": "राधा कृष्ण रथ यात्रा",
+        "en": "Radha Krishna Rath Yatra"
+      },
+      {
+        "ne": "श्री कृष्ण रथ यात्रा",
+        "en": "Shree Krishna Raath Yatra"
+      }
+    ]
+  },
+  "2083-05-10": {
+    "ad": "2026-08-26",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-11": {
+    "ad": "2026-08-27",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "श्री शिव-पवित्र रोपण",
+        "en": "Shree Shivashya Pabitraropan"
+      }
+    ]
+  },
+  "2083-05-12": {
+    "ad": "2026-08-28",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "रक्षाबन्धन",
+        "en": "Raksha Bandhan"
+      },
+      {
+        "ne": "ऋषितर्पणी (जनै पूर्णिमा)",
+        "en": "Rishitarpani (Janai Purnima)"
+      },
+      {
+        "ne": "ह्यग्रीवोत्पत्ति:",
+        "en": "Hayagriwotpatti:"
+      },
+      {
+        "ne": "क्वाति पुन्हीः",
+        "en": "Kwati Punhi:"
+      }
+    ]
+  },
+  "2083-05-13": {
+    "ad": "2026-08-29",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गाईजात्रा/सापारु (काठमाडौं उपत्यका मात्र)",
+        "en": "Gaai Jatra/Saapaaru (KTM Valley Only)"
+      }
+    ]
+  },
+  "2083-05-14": {
+    "ad": "2026-08-30",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रोपाई जात्रा",
+        "en": "Ropai Jatra"
+      }
+    ]
+  },
+  "2083-05-15": {
+    "ad": "2026-08-31",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-16": {
+    "ad": "2026-09-01",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      }
+    ]
+  },
+  "2083-05-17": {
+    "ad": "2026-09-02",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "चन्द्र षष्ठी व्रत",
+        "en": "Chandra Sasthi Brata"
+      },
+      {
+        "ne": "निवृत्तिभरण दिवस",
+        "en": "Pension Day"
+      }
+    ]
+  },
+  "2083-05-18": {
+    "ad": "2026-09-03",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-19": {
+    "ad": "2026-09-04",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "श्रीकृष्ण जन्माष्टमी व्रत (मोहरात्री)",
+        "en": "Shree Krishna Janmasthami Brata (Moharatri)"
+      },
+      {
+        "ne": "गौरापर्व (सम्बन्धित क्षेत्रमा)",
+        "en": "Gaura Parwa (Related Field only)"
+      },
+      {
+        "ne": "मोहरात्री",
+        "en": "Moha Ratri"
+      },
+      {
+        "ne": "दूर्वाष्टमी",
+        "en": "Durwa Astami"
+      }
+    ]
+  },
+  "2083-05-20": {
+    "ad": "2026-09-05",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गुँगा नवमी",
+        "en": "Guga Nawami"
+      },
+      {
+        "ne": "मानव बेचविखन विरुद्धको राष्ट्रिय दिवस",
+        "en": "National Day Against Human Trafficking"
+      },
+      {
+        "ne": "श्री कृष्ण रथ यात्रा",
+        "en": "Shree Krishna Raath Yaatra"
+      }
+    ]
+  },
+  "2083-05-21": {
+    "ad": "2026-09-06",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-05-22": {
+    "ad": "2026-09-07",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "निजामती सेवा दिवस (निजामती कर्मचारी मात्र)",
+        "en": "Civil Service Day (Civil Employees Only)"
+      },
+      {
+        "ne": "स्मार्तको अजा एकादशी व्रत",
+        "en": "Samartako Aja Ekadasi Brata"
+      }
+    ]
+  },
+  "2083-05-23": {
+    "ad": "2026-09-08",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व शिक्षा तथा साक्षरता दिवस",
+        "en": "World Literacy Day"
+      }
+    ]
+  },
+  "2083-05-24": {
+    "ad": "2026-09-09",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "जुग: चह्रे पूजा",
+        "en": "Juga Chhare Puja"
+      }
+    ]
+  },
+  "2083-05-25": {
+    "ad": "2026-09-10",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "निशि बार्ने",
+        "en": "Nishi Barne"
+      }
+    ]
+  },
+  "2083-05-26": {
+    "ad": "2026-09-11",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "हलो बार्ने",
+        "en": "Halo Barne"
+      },
+      {
+        "ne": "मोतीराम जयन्ती",
+        "en": "Motiram Jayanti"
+      },
+      {
+        "ne": "स्नानदान गर्ने  औँशी",
+        "en": "Snandan Garne Ausi"
+      },
+      {
+        "ne": "कुशेऔंसी / पिता सम्मान दिवस / बुवाको मुख हेर्ने",
+        "en": "Kushe Aushi / Father's Day"
+      }
+    ]
+  },
+  "2083-05-27": {
+    "ad": "2026-09-12",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गुँला पर्व समाप्त",
+        "en": "Gunlla Parwa Ends"
+      }
+    ]
+  },
+  "2083-05-28": {
+    "ad": "2026-09-13",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "तीजको दर खाने",
+        "en": "Teejako Dar Khaane"
+      }
+    ]
+  },
+  "2083-05-29": {
+    "ad": "2026-09-14",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "हरितालिका (तीज) व्रत (महिला मात्र)",
+        "en": "Haritalika Teej Brata (Women only)"
+      },
+      {
+        "ne": "वराह जयन्ती",
+        "en": "Baraha Jayanti"
+      },
+      {
+        "ne": "बाल दिवस",
+        "en": "Childrens' Day"
+      },
+      {
+        "ne": "चन्द्रदर्शन, दोष:चथा",
+        "en": "Chandradarsan, Dosh:Chatha"
+      },
+      {
+        "ne": "गणेश चतुर्थी",
+        "en": "Ganesh Chaturthi"
+      }
+    ]
+  },
+  "2083-05-30": {
+    "ad": "2026-09-15",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      },
+      {
+        "ne": "ऋषिपञ्चमी व्रत (सप्तर्षी पूजा )",
+        "en": "Rishi Panchami (Saptarishi Puja)"
+      },
+      {
+        "ne": "सप्तऋषि पूजा",
+        "en": "Sapta Rishi Puja"
+      }
+    ]
+  },
+  "2083-05-31": {
+    "ad": "2026-09-16",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "कोखजा विये",
+        "en": "Kokhaja Biye"
+      },
+      {
+        "ne": "विरूडा पञ्चमी",
+        "en": "Biruda Panchami"
+      },
+      {
+        "ne": "विरुडा पञ्चमी",
+        "en": "Biruda Panchami"
+      }
+    ]
+  },
+  "2083-06-01": {
+    "ad": "2026-09-17",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्वकर्मा पूजा",
+        "en": "Bishwakarma Pooja"
+      },
+      {
+        "ne": "सूर्य षष्ठी",
+        "en": "Surya Sasthi"
+      },
+      {
+        "ne": "वास्तु दिवस",
+        "en": "Vastu Diwas"
+      },
+      {
+        "ne": "राष्ट्रिय विज्ञान दिवस",
+        "en": "National Science Day"
+      },
+      {
+        "ne": "आश्विन संक्रान्ति",
+        "en": "Ashwin Sankranti"
+      }
+    ]
+  },
+  "2083-06-02": {
+    "ad": "2026-09-18",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गौरा सप्तमी व्रत",
+        "en": "Gaura Saptami Brata"
+      },
+      {
+        "ne": "अमुक्तभरण सप्तमी",
+        "en": "Amukta Bharan Saptami"
+      },
+      {
+        "ne": "महालक्ष्मी ब्रत शुरु",
+        "en": "Mahalaxmi Brat Starts"
+      }
+    ]
+  },
+  "2083-06-03": {
+    "ad": "2026-09-19",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "संविधान दिवस",
+        "en": "Constitution Day"
+      },
+      {
+        "ne": "काय:अष्टमी",
+        "en": "Kaya:Astami"
+      }
+    ]
+  },
+  "2083-06-04": {
+    "ad": "2026-09-20",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "हिलेजात्रा",
+        "en": "Hile Jatra"
+      },
+      {
+        "ne": "अदु:ख नवमी ब्रत",
+        "en": "Adukha Nawami Brat"
+      }
+    ]
+  },
+  "2083-06-05": {
+    "ad": "2026-09-21",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व शान्ति दिवस",
+        "en": "World Peace Day"
+      },
+      {
+        "ne": "विश्व अल्जाइमर दिवस",
+        "en": "World Alzheimer Day"
+      }
+    ]
+  },
+  "2083-06-06": {
+    "ad": "2026-09-22",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सामाजिक सेवा दिवस",
+        "en": "Social Service Day"
+      },
+      {
+        "ne": "हरिपरिवर्तिनी एकादशी व्रत",
+        "en": "Hari Pariwartani Ekadashi Barta"
+      }
+    ]
+  },
+  "2083-06-07": {
+    "ad": "2026-09-23",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "ईन्द्रधोजोत्थान",
+        "en": "Indradhoj utthan"
+      },
+      {
+        "ne": "बामन द्वादशी",
+        "en": "Baman Dwadashi"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय सांकेतिक भाषा दिवस",
+        "en": "International day of Sign language"
+      }
+    ]
+  },
+  "2083-06-08": {
+    "ad": "2026-09-24",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-06-09": {
+    "ad": "2026-09-25",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "इन्द्रजात्रा/स्वाँछ्या (काठमाडौं उपत्यका मात्र)",
+        "en": "Indrajatra/Swachyaa (KTM Valley Only)"
+      },
+      {
+        "ne": "अनन्त चतुर्दशी ब्रत",
+        "en": "Ananta Chaturdashi Brat"
+      },
+      {
+        "ne": "विश्व फार्मेसिस्ट दिवस",
+        "en": "World Pharmacists Day"
+      }
+    ]
+  },
+  "2083-06-10": {
+    "ad": "2026-09-26",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "दहचोक (कान्तिपुर)मा इन्द्रदह–स्नान",
+        "en": "Dahachowk(Kantipur) ma Indradaha Snan"
+      },
+      {
+        "ne": "भक्तपुर सिद्धपोखरी मेला",
+        "en": "Bhaktapur Siddha Pokhari Mela"
+      },
+      {
+        "ne": "चोनामपर्व (चेपाङ)",
+        "en": "Chonamparwa (Chepang)"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय परमाणु हतियार निर्मूल दिवस",
+        "en": "International Nuclear Weapons Day"
+      }
+    ]
+  },
+  "2083-06-11": {
+    "ad": "2026-09-27",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पुञ्चली भुजा",
+        "en": "Punchali Bhuja"
+      },
+      {
+        "ne": "श्राद्ध शुरु  -प्रतिपदा श्राद्ध",
+        "en": "Shraddha Start - Pratiprada Shraddha"
+      },
+      {
+        "ne": "विश्व पर्यटन दिवस",
+        "en": "World Tourism Day"
+      },
+      {
+        "ne": "सोह्रश्राद्ध प्रारम्भ",
+        "en": "Sorha Shradha Starts"
+      }
+    ]
+  },
+  "2083-06-12": {
+    "ad": "2026-09-28",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रेबिजविरुद्ध दिवस",
+        "en": "World Rabies Day"
+      },
+      {
+        "ne": "द्वितीया श्राद्ध",
+        "en": "Dwitiya Shraddha"
+      }
+    ]
+  },
+  "2083-06-13": {
+    "ad": "2026-09-29",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व हृदय दिवस",
+        "en": "World Heart Day"
+      },
+      {
+        "ne": "गातिला",
+        "en": "Gatila"
+      },
+      {
+        "ne": "तृतीया श्राद्ध",
+        "en": "Tritiya Shraddha"
+      },
+      {
+        "ne": "नानिचाया:",
+        "en": "Nanichay:"
+      },
+      {
+        "ne": "इन्द्र धोजपातनं",
+        "en": "Indra Dhoj Patan"
+      }
+    ]
+  },
+  "2083-06-14": {
+    "ad": "2026-09-30",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "चौथी श्राद्ध",
+        "en": "Chauthi Shraddha"
+      }
+    ]
+  },
+  "2083-06-15": {
+    "ad": "2026-10-01",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय ज्येष्ठ नागरिक दिवस",
+        "en": "International Day of Older Persons"
+      },
+      {
+        "ne": "पञ्चमी श्राद्ध",
+        "en": "Panchami Shraddha"
+      },
+      {
+        "ne": "राष्ट्रिय चलचित्र दिवस",
+        "en": "National Film Day"
+      },
+      {
+        "ne": "षष्ठी श्राद्ध",
+        "en": "Sasthi Shraddha"
+      }
+    ]
+  },
+  "2083-06-16": {
+    "ad": "2026-10-02",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय अहिंसा दिवस",
+        "en": "International Day of Non-Violence"
+      },
+      {
+        "ne": "सप्तमी श्राद्ध",
+        "en": "Saptami Shraddha"
+      }
+    ]
+  },
+  "2083-06-17": {
+    "ad": "2026-10-03",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "महालक्ष्मी व्रत समाप्त",
+        "en": "Maha Laxmi Brata Ends"
+      },
+      {
+        "ne": "अष्टमी श्राद्ध",
+        "en": "Astami Shraddha"
+      }
+    ]
+  },
+  "2083-06-18": {
+    "ad": "2026-10-04",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "जीवतपुतृका ब्रत/जितियापर्व  (जितियापर्व मनाउने महिला मात्र)",
+        "en": "Jiwatputrika Brat/Jitiya Parwa (Womens celebrating Jitiya Parwa only)"
+      },
+      {
+        "ne": "नवमी श्राद्ध",
+        "en": "Nawami Shraddha"
+      },
+      {
+        "ne": "मातृ नवमी",
+        "en": "Matri Nawami"
+      },
+      {
+        "ne": "विश्व प्राणी दिवस",
+        "en": "World Animal Day"
+      }
+    ]
+  },
+  "2083-06-19": {
+    "ad": "2026-10-05",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व शिक्षक दिवस",
+        "en": "World Teachers' Day"
+      },
+      {
+        "ne": "दशमी श्राद्ध",
+        "en": "Dashami Shraddha"
+      }
+    ]
+  },
+  "2083-06-20": {
+    "ad": "2026-10-06",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "एकादशी श्राद्ध",
+        "en": "Ekadashi Shraddha"
+      },
+      {
+        "ne": "इन्दिरा एकादशी व्रत",
+        "en": "Indira Ekadashi Brata"
+      }
+    ]
+  },
+  "2083-06-21": {
+    "ad": "2026-10-07",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "फर्पिङमा हरिशंकर यात्रा",
+        "en": "Pharping Hari Shankar Yatra"
+      },
+      {
+        "ne": "द्वादशी श्राद्ध",
+        "en": "Dwadashi Shraddha"
+      }
+    ]
+  },
+  "2083-06-22": {
+    "ad": "2026-10-08",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "कलियुगादि",
+        "en": "Kaliyugadi"
+      },
+      {
+        "ne": "त्रयोदशी श्राद्ध",
+        "en": "Trayodashi Shraddha"
+      },
+      {
+        "ne": "मघा श्राद्ध",
+        "en": "Magha Shraddha"
+      }
+    ]
+  },
+  "2083-06-23": {
+    "ad": "2026-10-09",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व हुलाक दिवस",
+        "en": "World Post Day"
+      },
+      {
+        "ne": "चतुर्दशी श्राद्ध",
+        "en": "Chaturdashi Shraddha"
+      },
+      {
+        "ne": "न:लास्वने च:ह्रे पूजा",
+        "en": "Nala:Swane Cha:rhe Puja"
+      }
+    ]
+  },
+  "2083-06-24": {
+    "ad": "2026-10-10",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व मानसिक स्वास्थ दिवस",
+        "en": "World Mental Health day"
+      },
+      {
+        "ne": "सोह्रश्राद्ध पुर्ति (पितृ विसर्जन)",
+        "en": "Shorha Shraddha Purti (Pitri Bisarjan)"
+      },
+      {
+        "ne": "औंसी श्राद्ध",
+        "en": "Aausi Shraddha"
+      },
+      {
+        "ne": "निशि बार्ने",
+        "en": "Nishi Barne"
+      },
+      {
+        "ne": "जमरे औंसी",
+        "en": "Jamare Aunsi"
+      }
+    ]
+  },
+  "2083-06-25": {
+    "ad": "2026-10-11",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "घटस्थापना (न:ला स्वने )",
+        "en": "Ghatasthapana (Na:laa Swone)"
+      },
+      {
+        "ne": "गैर-आवासीय नेपाली दिवस",
+        "en": "NRN Day"
+      },
+      {
+        "ne": "नवरात्रत्राम्भ:",
+        "en": "Nawaratraambha:"
+      }
+    ]
+  },
+  "2083-06-26": {
+    "ad": "2026-10-12",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-06-27": {
+    "ad": "2026-10-13",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "प्राकृतिक विपत्ति न्यूनीकरण दिवस",
+        "en": "Natural Disaster Minimization Day"
+      }
+    ]
+  },
+  "2083-06-28": {
+    "ad": "2026-10-14",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व गुणस्तर दिवस",
+        "en": "World Standard Day"
+      }
+    ]
+  },
+  "2083-06-29": {
+    "ad": "2026-10-15",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "ग्रामीण महिला दिवस",
+        "en": "International Day of Rural Women"
+      },
+      {
+        "ne": "पचली भैरव यात्रा",
+        "en": "Pachali Bhairab Yaatraa"
+      },
+      {
+        "ne": "उपाङ्गललिता व्रत",
+        "en": "Upanga Lalita Brata"
+      },
+      {
+        "ne": "विश्व हात धुने दिवस",
+        "en": "Global Handwashing Day"
+      }
+    ]
+  },
+  "2083-06-30": {
+    "ad": "2026-10-16",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व खाद्य दिवस",
+        "en": "World Food Day"
+      },
+      {
+        "ne": "विल्वनिमन्त्रण",
+        "en": "Bilba Nimantaram"
+      }
+    ]
+  },
+  "2083-06-31": {
+    "ad": "2026-10-17",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "नवपत्रिका प्रवेश (फूलपाती)",
+        "en": "Nawa Patrika Prawes (Fulpati)"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय गरिबी उन्मूलन दिवस",
+        "en": "International Day for the Eradication of Poverty"
+      },
+      {
+        "ne": "सरस्वती आवाह नगर्ने",
+        "en": "SaraswatI avahan garne"
+      },
+      {
+        "ne": "फूलपाती",
+        "en": "Phulpati"
+      }
+    ]
+  },
+  "2083-07-01": {
+    "ad": "2026-10-18",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "महाष्टमी व्रत",
+        "en": "Mahaastami Barta"
+      },
+      {
+        "ne": "कालरात्री",
+        "en": "Kaal Ratri"
+      },
+      {
+        "ne": "कार्तिक संक्रान्ति",
+        "en": "Kartik Sankranti"
+      }
+    ]
+  },
+  "2083-07-02": {
+    "ad": "2026-10-19",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "दशैको बिदा",
+        "en": "Dashain Holiday"
+      },
+      {
+        "ne": "कुलछिभ्वय्‌",
+        "en": "Kulachi Bhoye"
+      }
+    ]
+  },
+  "2083-07-03": {
+    "ad": "2026-10-20",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "महानवमी",
+        "en": "Mahanawami"
+      },
+      {
+        "ne": "स्याक्वत्याक्व",
+        "en": "Syakko Tyakko"
+      },
+      {
+        "ne": "बौद्धावतार",
+        "en": "Boudhawatar"
+      },
+      {
+        "ne": "मन्वादिः",
+        "en": "Manwadi"
+      }
+    ]
+  },
+  "2083-07-04": {
+    "ad": "2026-10-21",
+    "week": "Wednesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विजया दशमी (दशैको टिका )",
+        "en": "Vijaya Dashami (Dashainko Tika)"
+      },
+      {
+        "ne": "खड्ग यात्रा",
+        "en": "KhadgaYatra"
+      },
+      {
+        "ne": "देवीविसर्जन",
+        "en": "Devivisarjan"
+      },
+      {
+        "ne": "चाँल",
+        "en": "Chaala"
+      }
+    ]
+  },
+  "2083-07-05": {
+    "ad": "2026-10-22",
+    "week": "Thursday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "दशैको बिदा",
+        "en": "Dashain Holiday"
+      },
+      {
+        "ne": "पद्मिनी एकादशी व्रत",
+        "en": "Padmini Ekadashi Brata"
+      },
+      {
+        "ne": "अन्नपूर्णयात्रा/असंचालं",
+        "en": "Annapurna Yatra/Asonchal"
+      },
+      {
+        "ne": "पापाङ्कुशा एकादशी व्रत",
+        "en": "Papakunsha Ekadashi Barta"
+      },
+      {
+        "ne": "अशं चाँल",
+        "en": "Asan Chaala"
+      }
+    ]
+  },
+  "2083-07-06": {
+    "ad": "2026-10-23",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "दशैको बिदा",
+        "en": "Dashain Holiday"
+      }
+    ]
+  },
+  "2083-07-07": {
+    "ad": "2026-10-24",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व विकास सूचना दिवस",
+        "en": "World Development Information Day"
+      },
+      {
+        "ne": "संयुक्त राष्ट्रसङ्घ दिवस",
+        "en": "United Nations Day"
+      }
+    ]
+  },
+  "2083-07-08": {
+    "ad": "2026-10-25",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अखिलवलि पुर्ति:",
+        "en": "Akhilbali Purti:"
+      },
+      {
+        "ne": "श्रीघ:या:",
+        "en": "Shreegha: Ya:"
+      },
+      {
+        "ne": "कोजाग्रतब्रत",
+        "en": "Kojagratbrat"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      }
+    ]
+  },
+  "2083-07-09": {
+    "ad": "2026-10-26",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "कार्तिकस्नान/आकाशदीपदानशुरु",
+        "en": "Kartik Snan/ Aakash Deep Dan Start"
+      },
+      {
+        "ne": "अर्घा सराय पर्व",
+        "en": "Argha Sarya Parba"
+      }
+    ]
+  },
+  "2083-07-10": {
+    "ad": "2026-10-27",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-11": {
+    "ad": "2026-10-28",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-12": {
+    "ad": "2026-10-29",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-13": {
+    "ad": "2026-10-30",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-14": {
+    "ad": "2026-10-31",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व शहरीकरण दिवस",
+        "en": "World Cities Day"
+      }
+    ]
+  },
+  "2083-07-15": {
+    "ad": "2026-11-01",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रवि सप्तमी ब्रत",
+        "en": "Ravi Saptami Brat"
+      }
+    ]
+  },
+  "2083-07-16": {
+    "ad": "2026-11-02",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राधाष्टमी",
+        "en": "Radhastami"
+      }
+    ]
+  },
+  "2083-07-17": {
+    "ad": "2026-11-03",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-18": {
+    "ad": "2026-11-04",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "युनेस्को दिवस",
+        "en": "UNESCO Day"
+      }
+    ]
+  },
+  "2083-07-19": {
+    "ad": "2026-11-05",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "रमा एकादशी ब्रत",
+        "en": "Rama Ekadashi Brat"
+      },
+      {
+        "ne": "गोवत्स द्वादशी",
+        "en": "Gowatsa Dwadashi"
+      }
+    ]
+  },
+  "2083-07-20": {
+    "ad": "2026-11-06",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "धनत्रयोदशी (धनतेरस)",
+        "en": "Dhantrayodashi (Dhanteras)"
+      },
+      {
+        "ne": "यमदीप–दान",
+        "en": "Yamadip Danam"
+      }
+    ]
+  },
+  "2083-07-21": {
+    "ad": "2026-11-07",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "यमपञ्चक आरम्भ",
+        "en": "Yampanchak Aarambha"
+      },
+      {
+        "ne": "धन्वन्तरि जयन्ती",
+        "en": "Dhanwantari Jayanti"
+      },
+      {
+        "ne": "काकवलि (काग तिहार)",
+        "en": "Kakwali (Kag Tihar)"
+      },
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      },
+      {
+        "ne": "स्वन्तिचःह्रे पूजा",
+        "en": "Swonti Chare Puja"
+      }
+    ]
+  },
+  "2083-07-22": {
+    "ad": "2026-11-08",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "दीपावली (लक्ष्मी पूजा)",
+        "en": "Dipawali (Laxmi Puja)"
+      },
+      {
+        "ne": "विश्व रेडियोग्राफी दिवस",
+        "en": "World Radiography Day"
+      },
+      {
+        "ne": "नरक चतुर्दशी",
+        "en": "Narak Chaturdarshi"
+      },
+      {
+        "ne": "श्वानपूजा (कुकुर तिहार)",
+        "en": "Swanpuja(Kukkur Tihar)"
+      },
+      {
+        "ne": "महाकवि लक्ष्मीप्रसाद देवकोटा जयन्ती",
+        "en": "Laxmi Prasad Devkota Jayanti"
+      },
+      {
+        "ne": "सुखरात्री",
+        "en": "Sukha Ratri"
+      },
+      {
+        "ne": "दीपमालिका",
+        "en": "Dipmalika"
+      }
+    ]
+  },
+  "2083-07-23": {
+    "ad": "2026-11-09",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गाई तिहार",
+        "en": "Gai Tihar-Puja"
+      },
+      {
+        "ne": "विश्व स्वतन्त्रता दिवस",
+        "en": "World Freedom Day"
+      },
+      {
+        "ne": "सोमवारे औंसी",
+        "en": "Sombare Ausi"
+      }
+    ]
+  },
+  "2083-07-24": {
+    "ad": "2026-11-10",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गोरु तिहार- पूजा",
+        "en": "Goru Tihar Puja"
+      },
+      {
+        "ne": "गोवर्द्धन पूजा",
+        "en": "Gobardhan Pooja"
+      },
+      {
+        "ne": "म्हः पूजा",
+        "en": "Mha Pooja"
+      },
+      {
+        "ne": "वलिपूजा",
+        "en": "Bali Puja"
+      },
+      {
+        "ne": "हलि तिहार",
+        "en": "Hali Tihar"
+      },
+      {
+        "ne": "नेपाल संवत् ११४७",
+        "en": "Nepal Sambat 1147"
+      }
+    ]
+  },
+  "2083-07-25": {
+    "ad": "2026-11-11",
+    "week": "Wednesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "फाल्गुनानन्द जयन्ती (किराँत धर्मावलम्बी मात्र)",
+        "en": "Falgunanda Jayanti (Kirat only)"
+      },
+      {
+        "ne": "भाइटीका (किजा पूजा)",
+        "en": "Bhai Tika (Kija Puja)"
+      },
+      {
+        "ne": "यम–द्वितीया",
+        "en": "Yama Dwitiya"
+      }
+    ]
+  },
+  "2083-07-26": {
+    "ad": "2026-11-12",
+    "week": "Thursday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "तिहार बिदा",
+        "en": "Tihar Holiday"
+      }
+    ]
+  },
+  "2083-07-27": {
+    "ad": "2026-11-13",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-07-28": {
+    "ad": "2026-11-14",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व मधुमेह दिवस",
+        "en": "World Diabetes Day"
+      }
+    ]
+  },
+  "2083-07-29": {
+    "ad": "2026-11-15",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "छठपर्व",
+        "en": "Chhath Parba"
+      }
+    ]
+  },
+  "2083-07-30": {
+    "ad": "2026-11-16",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व सहिष्णुता दिवस",
+        "en": "World Day for Tolerance"
+      }
+    ]
+  },
+  "2083-08-01": {
+    "ad": "2026-11-17",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय विद्यार्थी दिवस",
+        "en": "International Students' Day"
+      },
+      {
+        "ne": "मार्ग शीर्ष संक्रान्ति",
+        "en": "Marga Sirsha Sankranti"
+      },
+      {
+        "ne": "गोपाष्टमी",
+        "en": "Gopaastami"
+      },
+      {
+        "ne": "सिन्लङा  (बैतडी) महारुद्रकोटिहोम मेला",
+        "en": "Silanga (Baitadi) Maha Rudrakotihom Mela"
+      },
+      {
+        "ne": "मुखःअष्टमी",
+        "en": "Mukh:Astami"
+      }
+    ]
+  },
+  "2083-08-02": {
+    "ad": "2026-11-18",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सत्ययुगादि",
+        "en": "Satyayugadi"
+      },
+      {
+        "ne": "कुष्माण्ड नवमी",
+        "en": "Kusmanda Nawami"
+      },
+      {
+        "ne": "सक्व चंगु वने",
+        "en": "Sakwo Changu Wone"
+      },
+      {
+        "ne": "हेटौडामा कुष्माण्ड सरोवरमेला",
+        "en": "Hetauda Kusmanda Sarobar Mela"
+      }
+    ]
+  },
+  "2083-08-03": {
+    "ad": "2026-11-19",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व शौचालय दिवस",
+        "en": "World Toilet Day"
+      },
+      {
+        "ne": "बलम्बु महालक्ष्मी जात्रा",
+        "en": "Balambhu Maha Laxmi Jaatraa"
+      },
+      {
+        "ne": "फूलखर्क (धादिङ ) गंगाजमुनामेला",
+        "en": "Fulkharka (Dhading) Gangajamuna Mela"
+      },
+      {
+        "ne": "फूलखर्क (धादि) गंगाजमुनामेला",
+        "en": "Fulkharka (Dhadi) Gangajamuna Mela"
+      }
+    ]
+  },
+  "2083-08-04": {
+    "ad": "2026-11-20",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व बाल दिवस",
+        "en": "World Children's Day"
+      },
+      {
+        "ne": "भीष्मपञ्चक शूरु",
+        "en": "Bhisma Panchak Starts"
+      },
+      {
+        "ne": "तुलसी विवाह",
+        "en": "Tulsi Bhiwaha"
+      },
+      {
+        "ne": "हरिबोधिनी एकादशी व्रत",
+        "en": "Haribodhini Ekadashi Brata"
+      }
+    ]
+  },
+  "2083-08-05": {
+    "ad": "2026-11-21",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "टेलिभिजन दिवस",
+        "en": "Television Day"
+      },
+      {
+        "ne": "चाँगुनारायण अखण्डदीप दर्शन",
+        "en": "Changu Narayan Aakhandadip Darshan"
+      }
+    ]
+  },
+  "2083-08-06": {
+    "ad": "2026-11-22",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-07": {
+    "ad": "2026-11-23",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विष्णु-बैकुण्ठ चतुर्दशी",
+        "en": "Bishnu Baikuntha Chaturdashi"
+      },
+      {
+        "ne": "शिव-बैकुण्ठ चतुर्दशी",
+        "en": "Shiva Baikuntha Chaturdashi"
+      }
+    ]
+  },
+  "2083-08-08": {
+    "ad": "2026-11-24",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "गुरु नानक जयन्ती (शिख धर्मावलम्बी)",
+        "en": "Guru Nanak Jayanti (Sikh only)"
+      },
+      {
+        "ne": "चतुर्मास व्रत पूर्ण",
+        "en": "Chaturmasbrat Ends"
+      },
+      {
+        "ne": "कार्तिक स्नानब्रत पूर्ण",
+        "en": "Kartik Snanbrat Ends"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      }
+    ]
+  },
+  "2083-08-09": {
+    "ad": "2026-11-25",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "महिला हिंसा अन्त्य दिवस",
+        "en": "International Day for the Elimination of Violence against Women"
+      },
+      {
+        "ne": "थानकोटमा महालक्ष्मी यात्रा",
+        "en": "Thankot Mahalaxmi Yatra"
+      }
+    ]
+  },
+  "2083-08-10": {
+    "ad": "2026-11-26",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-11": {
+    "ad": "2026-11-27",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-12": {
+    "ad": "2026-11-28",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-08-13": {
+    "ad": "2026-11-29",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-14": {
+    "ad": "2026-11-30",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-15": {
+    "ad": "2026-12-01",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व एड्स दिवस",
+        "en": "World AIDS Day"
+      }
+    ]
+  },
+  "2083-08-16": {
+    "ad": "2026-12-02",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व दासता उन्मूलन दिवस",
+        "en": "International Day for the Abolition of Slavery"
+      }
+    ]
+  },
+  "2083-08-17": {
+    "ad": "2026-12-03",
+    "week": "Thursday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय अपाङ्गता दिवस (विशेष क्षमताभएकाहरु मात्र)",
+        "en": "International Day of Persons with Disabilities (Differently abled only)"
+      },
+      {
+        "ne": "गुह्येश्वरी यात्रा",
+        "en": "Guheshwari Yatra"
+      }
+    ]
+  },
+  "2083-08-18": {
+    "ad": "2026-12-04",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "उत्पत्तिका एकादशी व्रत",
+        "en": "Utpatika Ekadashi"
+      },
+      {
+        "ne": "स्मार्तनं उत्पात्तिका एकादशी व्रत",
+        "en": "Smartanam Utpattika Ekadasi Brata"
+      }
+    ]
+  },
+  "2083-08-19": {
+    "ad": "2026-12-05",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "स्वयंसेवक दिवस",
+        "en": "Volunteer's Day"
+      },
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      },
+      {
+        "ne": "विश्व माटो दिवस",
+        "en": "World Soil Day"
+      }
+    ]
+  },
+  "2083-08-20": {
+    "ad": "2026-12-06",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "काठमाडौंको पशुपतिनाथ, खोटाङमा हलेसी महादेवको मेला",
+        "en": "Kathmandu ko Pashupathinath, Khotangma Halesi Mahadevko Mela"
+      }
+    ]
+  },
+  "2083-08-21": {
+    "ad": "2026-12-07",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय नागरिक उड्डयन दिवस",
+        "en": "International Civil Aviation Day"
+      },
+      {
+        "ne": "शतबीज रोपण",
+        "en": "Shat Bijaropan"
+      },
+      {
+        "ne": "अर्जुनधारा मेला",
+        "en": "Arjundhara Mela"
+      },
+      {
+        "ne": "बालाचह्रे पूजा",
+        "en": "Bala Chahre Puja"
+      },
+      {
+        "ne": "बाला चतुर्दशी (शत बीज छर्ने)",
+        "en": "Bala Chaturdashi (Satbij Charne)"
+      }
+    ]
+  },
+  "2083-08-22": {
+    "ad": "2026-12-08",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-23": {
+    "ad": "2026-12-09",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "भ्रष्टाचारविरुद्धको अन्तर्राष्ट्रिय दिवस",
+        "en": "International Anti-Corruption Day"
+      }
+    ]
+  },
+  "2083-08-24": {
+    "ad": "2026-12-10",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व मानव अधिकार दिवस",
+        "en": "World Human Rights Day"
+      }
+    ]
+  },
+  "2083-08-25": {
+    "ad": "2026-12-11",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय पर्वत दिवस",
+        "en": "International Mountain Day"
+      }
+    ]
+  },
+  "2083-08-26": {
+    "ad": "2026-12-12",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-08-27": {
+    "ad": "2026-12-13",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-08-28": {
+    "ad": "2026-12-14",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विवाहपञ्चमी(सर्वत्र श्री सीतारामको विवाह-उत्सव)",
+        "en": "Biwaha Panchami (Sarwatra Shreesitaraam biwah- utsav)"
+      }
+    ]
+  },
+  "2083-08-29": {
+    "ad": "2026-12-15",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-01": {
+    "ad": "2026-12-16",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पौष संक्रान्ति",
+        "en": "Poush Sankranti"
+      },
+      {
+        "ne": "राष्ट्रिय झण्डा दिवस",
+        "en": "National Flag Day"
+      }
+    ]
+  },
+  "2083-09-02": {
+    "ad": "2026-12-17",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "बखुमद",
+        "en": "Bakhumad"
+      }
+    ]
+  },
+  "2083-09-03": {
+    "ad": "2026-12-18",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय आप्रवासी दिवस",
+        "en": "International Migrants Day"
+      },
+      {
+        "ne": "पाँगामा वैष्णवी देवी जात्रा",
+        "en": "Panga Baisnabi Devi Jaatraa"
+      }
+    ]
+  },
+  "2083-09-04": {
+    "ad": "2026-12-19",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "कीर्तिपुरमा इन्द्रायणी जात्रा",
+        "en": "Kirtipur Indrayani Jatra"
+      }
+    ]
+  },
+  "2083-09-05": {
+    "ad": "2026-12-20",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गीता जयन्ती",
+        "en": "Gita Jayanti"
+      },
+      {
+        "ne": "मोक्षदा एकादशी ब्रत",
+        "en": "Mokshada Ekadashi Brat"
+      }
+    ]
+  },
+  "2083-09-06": {
+    "ad": "2026-12-21",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सोम प्रदोष व्रत",
+        "en": "Som Pradosh Brata"
+      }
+    ]
+  },
+  "2083-09-07": {
+    "ad": "2026-12-22",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-08": {
+    "ad": "2026-12-23",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "दत्तात्रय जयन्ती",
+        "en": "Dattatraya Jayanti"
+      },
+      {
+        "ne": "काशीको पिशाचमोचन तीर्थमा श्राद्ध",
+        "en": "Kashiko Pishachmochan Tirtha Shradda"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "काशि पिशाचमोचन तीर्थ",
+        "en": "Kasishya Pisachmochan Tirtha"
+      }
+    ]
+  },
+  "2083-09-09": {
+    "ad": "2026-12-24",
+    "week": "Thursday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "उँधौली पर्व",
+        "en": "Udhauli Parwa"
+      },
+      {
+        "ne": "य:मरी पुन्ही",
+        "en": "Yo:mari Punhi"
+      },
+      {
+        "ne": "धान्य पूर्णिमा",
+        "en": "Dhanya Purnima"
+      },
+      {
+        "ne": "गैडु पूजा",
+        "en": "Gaidu Puja"
+      },
+      {
+        "ne": "ज्यापु दिवस",
+        "en": "Jyapu Diwas"
+      },
+      {
+        "ne": "नुवाकोट दुप्चेश्वर मेला",
+        "en": "Nuwakot Dupcheshwar Mela"
+      }
+    ]
+  },
+  "2083-09-10": {
+    "ad": "2026-12-25",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "क्रिसमस (इसाई धर्म मात्र)",
+        "en": "Christmas (Christian only)"
+      }
+    ]
+  },
+  "2083-09-11": {
+    "ad": "2026-12-26",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-09-12": {
+    "ad": "2026-12-27",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-13": {
+    "ad": "2026-12-28",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-14": {
+    "ad": "2026-12-29",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-15": {
+    "ad": "2026-12-30",
+    "week": "Wednesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "तमु (गुरुङ) ल्होसार",
+        "en": "Tamu (Gurung) Lhosar"
+      },
+      {
+        "ne": "कवि शिरोमणि लेखनाथ जयन्ती",
+        "en": "Kabi Shiromani Lekhnath Jayanti"
+      }
+    ]
+  },
+  "2083-09-16": {
+    "ad": "2026-12-31",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राष्ट्रिय मेलमिलाप दिवस",
+        "en": "National Reconciliation Day"
+      }
+    ]
+  },
+  "2083-09-17": {
+    "ad": "2027-01-01",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राष्ट्रिय टोपी दिवस",
+        "en": "National Topi Day"
+      },
+      {
+        "ne": "राष्ट्रिय पोशाक दिवस",
+        "en": "National Dress Day"
+      },
+      {
+        "ne": "नयाँ वर्ष २०२७",
+        "en": "New Year 2027"
+      }
+    ]
+  },
+  "2083-09-18": {
+    "ad": "2027-01-02",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-09-19": {
+    "ad": "2027-01-03",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सफला एकादशी ब्रत",
+        "en": "Safala Ekadashi Brat"
+      },
+      {
+        "ne": "धार्मिक सांस्कृतिक पत्रकार समाज स्थापना दिवस",
+        "en": "Religious Cultural Journalist Society Foundation Day"
+      }
+    ]
+  },
+  "2083-09-20": {
+    "ad": "2027-01-04",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सोम प्रदोष व्रत",
+        "en": "Som Pradosh Brata"
+      }
+    ]
+  },
+  "2083-09-21": {
+    "ad": "2027-01-05",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "श्री गुरु गोविन्द सिंह जयन्ती",
+        "en": "Shree Guru Govinda Singh Jayanti"
+      }
+    ]
+  },
+  "2083-09-22": {
+    "ad": "2027-01-06",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-23": {
+    "ad": "2027-01-07",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गयामौनी कोका-कौषिका औँशी",
+        "en": "GayaMauni Kokakaushiki Aunsi"
+      },
+      {
+        "ne": "अरनिको स्मृति दिवस",
+        "en": "Memorial Day of Aaraniko"
+      }
+    ]
+  },
+  "2083-09-24": {
+    "ad": "2027-01-08",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "नेपाल ज्योतिष परिषदको वार्षिकोत्सव",
+        "en": "Nepal Jyotish Parisad Anniversary"
+      },
+      {
+        "ne": "तोल ल्होसार",
+        "en": "Tol Lhosar"
+      }
+    ]
+  },
+  "2083-09-25": {
+    "ad": "2027-01-09",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-09-26": {
+    "ad": "2027-01-10",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-09-27": {
+    "ad": "2027-01-11",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "पृथ्वी जयन्ती",
+        "en": "Prithivi Jayanti, National Unity Day"
+      },
+      {
+        "ne": "राष्ट्रिय एकता दिवस",
+        "en": "Rastriya Ekata Diwas"
+      },
+      {
+        "ne": "स्वामी परमानन्द स्मृति दिवस",
+        "en": "Swami Parmananda Memorial Day"
+      }
+    ]
+  },
+  "2083-09-28": {
+    "ad": "2027-01-12",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      }
+    ]
+  },
+  "2083-09-29": {
+    "ad": "2027-01-13",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "राष्ट्रिय भक्का दिवस",
+        "en": "National Bhakka Day"
+      }
+    ]
+  },
+  "2083-09-30": {
+    "ad": "2027-01-14",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-01": {
+    "ad": "2027-01-15",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "माघीपर्व (थारु, मगर, छन्त्यालादिको पर्व)",
+        "en": "Maghi Parwa(Tharu, Magar, chhantyaalaadiko parba)"
+      },
+      {
+        "ne": "माघे संक्रान्ति (घ्यौ:चाकु:सँन्हु )",
+        "en": "Maghe Sankranti"
+      },
+      {
+        "ne": "उत्तरायण शुरु",
+        "en": "Uttarayana Starts"
+      },
+      {
+        "ne": "देवघाटमा मकरस्नान",
+        "en": "Devghat Makar Snan"
+      },
+      {
+        "ne": "राष्ट्रिय योग दिवस",
+        "en": "National Yoga Day"
+      },
+      {
+        "ne": "मकर स्नान",
+        "en": "Makar Snan"
+      }
+    ]
+  },
+  "2083-10-02": {
+    "ad": "2027-01-16",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "श्री श्वेत मत्स्येन्द्रनाथ स्नान (जन बहद्य: न्हवं)",
+        "en": "Shweta Shree Matsyendranath Snan (Jana Bahadhya:Nhawo)"
+      },
+      {
+        "ne": "भूकम्प सुरक्षा दिवस",
+        "en": "Earthquake Safety Day"
+      }
+    ]
+  },
+  "2083-10-03": {
+    "ad": "2027-01-17",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-04": {
+    "ad": "2027-01-18",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पुत्रदा एकादशी ब्रत",
+        "en": "Putrada Ekadashi Brat"
+      }
+    ]
+  },
+  "2083-10-05": {
+    "ad": "2027-01-19",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मुस्याडुली",
+        "en": "Musyaduli"
+      }
+    ]
+  },
+  "2083-10-06": {
+    "ad": "2027-01-20",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-07": {
+    "ad": "2027-01-21",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-08": {
+    "ad": "2027-01-22",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "माघस्नान आरम्भ",
+        "en": "Magh Snanarambha"
+      },
+      {
+        "ne": "आर्य दिवस",
+        "en": "Arya Diwas"
+      },
+      {
+        "ne": "चाँगुुनारायणमा कलश जात्रा (चाँगुुनारायण हैगु)",
+        "en": "Change Narayanma Kalash Jaatraa (Changu Narayan Haigu)"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      },
+      {
+        "ne": "श्री स्वस्थानी व्रत शुरु",
+        "en": "Shree Swasthani Brat Katha Starts"
+      },
+      {
+        "ne": "माधव नारायण महोत्सव",
+        "en": "Madhav Narayan Festival"
+      }
+    ]
+  },
+  "2083-10-09": {
+    "ad": "2027-01-23",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-10-10": {
+    "ad": "2027-01-24",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय शिक्षा दिवस",
+        "en": "International Day of Education"
+      }
+    ]
+  },
+  "2083-10-11": {
+    "ad": "2027-01-25",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "काशीमा (भारत) बडागणेशको उत्सब:",
+        "en": "Kashima (Bharat) Bada Ganesh Mela"
+      }
+    ]
+  },
+  "2083-10-12": {
+    "ad": "2027-01-26",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मंगल चौथी ब्रत",
+        "en": "Mangal Chauthi Brata"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय भन्सार दिवस",
+        "en": "International Customs Day"
+      }
+    ]
+  },
+  "2083-10-13": {
+    "ad": "2027-01-27",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-14": {
+    "ad": "2027-01-28",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-15": {
+    "ad": "2027-01-29",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "नेपाल नर्सिङ दिवस",
+        "en": "Nepal Nursing Day"
+      }
+    ]
+  },
+  "2083-10-16": {
+    "ad": "2027-01-30",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "शहीद दिवस",
+        "en": "Martyrs' Day"
+      }
+    ]
+  },
+  "2083-10-17": {
+    "ad": "2027-01-31",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-18": {
+    "ad": "2027-02-01",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-19": {
+    "ad": "2027-02-02",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व सिमसार दिवस",
+        "en": "World Wetlands Day"
+      },
+      {
+        "ne": "षट्तिला एकादशी व्रत",
+        "en": "Shattila Ekadasi Brat"
+      }
+    ]
+  },
+  "2083-10-20": {
+    "ad": "2027-02-03",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-21": {
+    "ad": "2027-02-04",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व क्यान्सर दिवस",
+        "en": "World Cancer Day"
+      }
+    ]
+  },
+  "2083-10-22": {
+    "ad": "2027-02-05",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "लै च:ह्रे पूजा",
+        "en": "Lai Cha:rhe Puja"
+      }
+    ]
+  },
+  "2083-10-23": {
+    "ad": "2027-02-06",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "पशुपतिनाथको आर्यघाटमा माधवनारायण मेला",
+        "en": "Madhav Narayan Mela in Pashupatinath Aaryaghaat"
+      }
+    ]
+  },
+  "2083-10-24": {
+    "ad": "2027-02-07",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "सोनाम (तामाङ) ल्होसार",
+        "en": "Sonam (Tamang) Lhosar"
+      },
+      {
+        "ne": "श्री बल्लभ जयन्ती",
+        "en": "Shree Ballav Jayanti"
+      }
+    ]
+  },
+  "2083-10-25": {
+    "ad": "2027-02-08",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-26": {
+    "ad": "2027-02-09",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-10-27": {
+    "ad": "2027-02-10",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "तिलकुन्द चतुर्थी",
+        "en": "Tilkunda Chaturthi"
+      }
+    ]
+  },
+  "2083-10-28": {
+    "ad": "2027-02-11",
+    "week": "Thursday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "श्री पञ्चमी (वसन्त श्रवण) (शिक्षण संस्थाको लागि मात्र)",
+        "en": "Shree Panchami(Basanta Shrawan) (For Education Institute only)"
+      },
+      {
+        "ne": "माघयात्रा, सिपुन्ही",
+        "en": "Magh Yatra - Sipunhi"
+      },
+      {
+        "ne": "सरस्वती जयन्ती",
+        "en": "Saraswati Jayanti"
+      },
+      {
+        "ne": "वसन्त पञ्चमी",
+        "en": "Basanta Panchami"
+      }
+    ]
+  },
+  "2083-10-29": {
+    "ad": "2027-02-12",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "चम्पा षष्ठी",
+        "en": "Champa Sasthi"
+      },
+      {
+        "ne": "स्कन्द षष्ठी",
+        "en": "Skanda Sasthi"
+      }
+    ]
+  },
+  "2083-11-01": {
+    "ad": "2027-02-13",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "अचला सप्तमी",
+        "en": "Aachala Saptami"
+      },
+      {
+        "ne": "फाल्गुण संक्रान्ति",
+        "en": "Falgun Sankranti"
+      },
+      {
+        "ne": "विश्व रेडियो दिवस",
+        "en": "World Radio Day"
+      }
+    ]
+  },
+  "2083-11-02": {
+    "ad": "2027-02-14",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "प्रणय दिवस",
+        "en": "Valentines Day"
+      },
+      {
+        "ne": "भीष्माष्टमी",
+        "en": "Bhismastami"
+      }
+    ]
+  },
+  "2083-11-03": {
+    "ad": "2027-02-15",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "द्रोण नवमी",
+        "en": "Drona Nawami"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय बाल्यकाल क्यान्सर दिवस",
+        "en": "International Childhood Cancer Day"
+      }
+    ]
+  },
+  "2083-11-04": {
+    "ad": "2027-02-16",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "शल्य दशमी",
+        "en": "Salya Dashami"
+      }
+    ]
+  },
+  "2083-11-05": {
+    "ad": "2027-02-17",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "भीमा एकादशी व्रत",
+        "en": "Bhima Ekadashi"
+      }
+    ]
+  },
+  "2083-11-06": {
+    "ad": "2027-02-18",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "वटु (कान्तिपुर)मा माघयात्रा (सन्यादुलि)",
+        "en": "Magh Yatra in Watu(Kantipur)  (Snayaduli)"
+      },
+      {
+        "ne": "भीष्म द्वादशी",
+        "en": "Bhishma Dwadashi"
+      },
+      {
+        "ne": "चाँगु माधव नारायण मेला",
+        "en": "Changu Madhav Narayan Mela"
+      }
+    ]
+  },
+  "2083-11-07": {
+    "ad": "2027-02-19",
+    "week": "Friday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "राष्ट्रिय  प्रजातन्त्र दिवस",
+        "en": "National Democracy Day"
+      },
+      {
+        "ne": "शौभाग्यशुर्पदान",
+        "en": "Saubhagya Surpa Danam"
+      },
+      {
+        "ne": "निर्वाचन दिवस",
+        "en": "Election Day"
+      }
+    ]
+  },
+  "2083-11-08": {
+    "ad": "2027-02-20",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "सामाजिक न्याय दिवस",
+        "en": "World Day of Social Justice"
+      },
+      {
+        "ne": "माघस्नान पुर्ति",
+        "en": "Magh Snan Ends"
+      },
+      {
+        "ne": "श्री स्वस्थानी व्रत समाप्त",
+        "en": "Shree Swasthani Brat Ends"
+      },
+      {
+        "ne": "पशुुपतीनाथ छायाँ दर्शन",
+        "en": "Pashupathinath Chhaya Darsan"
+      }
+    ]
+  },
+  "2083-11-09": {
+    "ad": "2027-02-21",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व मातृभाषा दिवस",
+        "en": "International Mother Language Day"
+      }
+    ]
+  },
+  "2083-11-10": {
+    "ad": "2027-02-22",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-11": {
+    "ad": "2027-02-23",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-12": {
+    "ad": "2027-02-24",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-13": {
+    "ad": "2027-02-25",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-14": {
+    "ad": "2027-02-26",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-15": {
+    "ad": "2027-02-27",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "राष्ट्रिय मगर दिवस",
+        "en": "National Magar Day"
+      }
+    ]
+  },
+  "2083-11-16": {
+    "ad": "2027-02-28",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-17": {
+    "ad": "2027-03-01",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-18": {
+    "ad": "2027-03-02",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "माझी समुदायको लदी पूजा",
+        "en": "Majhi Community Ladi Puja"
+      }
+    ]
+  },
+  "2083-11-19": {
+    "ad": "2027-03-03",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-20": {
+    "ad": "2027-03-04",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विजया एकादशी ब्रत",
+        "en": "Vijaya Ekadashi Brat"
+      }
+    ]
+  },
+  "2083-11-21": {
+    "ad": "2027-03-05",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-22": {
+    "ad": "2027-03-06",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "महाशिवरात्रि व्रत",
+        "en": "Maha Shivaratri Brat"
+      },
+      {
+        "ne": "शिलाचह्रे पूजा",
+        "en": "Sila Chahre Puja"
+      },
+      {
+        "ne": "नेपाली सेना दिवस",
+        "en": "Nepali Army Day"
+      },
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      }
+    ]
+  },
+  "2083-11-23": {
+    "ad": "2027-03-07",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-24": {
+    "ad": "2027-03-08",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "अन्तर्राष्ट्रिय नारी दिवस",
+        "en": "International Women's Day"
+      },
+      {
+        "ne": "द्वापरयुगादि",
+        "en": "Dwapar Yugadi"
+      },
+      {
+        "ne": "सोमवारे औंसी",
+        "en": "Sombare Ausi"
+      }
+    ]
+  },
+  "2083-11-25": {
+    "ad": "2027-03-09",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "ग्याल्पो ल्होसार",
+        "en": "Gyalpo Lhosar"
+      }
+    ]
+  },
+  "2083-11-26": {
+    "ad": "2027-03-10",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-27": {
+    "ad": "2027-03-11",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-28": {
+    "ad": "2027-03-12",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-11-29": {
+    "ad": "2027-03-13",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-11-30": {
+    "ad": "2027-03-14",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पाई डे",
+        "en": "Pi Day"
+      }
+    ]
+  },
+  "2083-12-01": {
+    "ad": "2027-03-15",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व उपभोक्ता दिवस",
+        "en": "World Consumer Rights Day"
+      },
+      {
+        "ne": "चैत्र संक्रान्ति",
+        "en": "Chaitra Sankranti"
+      }
+    ]
+  },
+  "2083-12-02": {
+    "ad": "2027-03-16",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "चिरको उत्थान (चिर स्वाये)",
+        "en": "Chirako Utthan (Chir Swaya)"
+      }
+    ]
+  },
+  "2083-12-03": {
+    "ad": "2027-03-17",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-04": {
+    "ad": "2027-03-18",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "आमलकी एकादशी",
+        "en": "Aamalaki Ekadashi"
+      }
+    ]
+  },
+  "2083-12-05": {
+    "ad": "2027-03-19",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "गोविन्द द्वादशी",
+        "en": "Govinda Dwadashi"
+      },
+      {
+        "ne": "ज्योतिष दिवस",
+        "en": "Astrology Day"
+      }
+    ]
+  },
+  "2083-12-06": {
+    "ad": "2027-03-20",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      },
+      {
+        "ne": "विश्व मुख स्वास्थ्य दिवस",
+        "en": "World Oral Health Day"
+      }
+    ]
+  },
+  "2083-12-07": {
+    "ad": "2027-03-21",
+    "week": "Sunday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "पहाडमा होली",
+        "en": "Pahadma Holi"
+      },
+      {
+        "ne": "अन्तर्राष्ट्रिय जातिय उत्पीडन विरुद्धको दिवस",
+        "en": "International Day for the Elimination of Racial Discrimination"
+      },
+      {
+        "ne": "ला टोमाटिना २०२३",
+        "en": "La Tomatina 2023"
+      },
+      {
+        "ne": "पूर्णिमाव्रत",
+        "en": "Purnima Brata"
+      }
+    ]
+  },
+  "2083-12-08": {
+    "ad": "2027-03-22",
+    "week": "Monday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "तराईमा होली",
+        "en": "Terai Holi"
+      },
+      {
+        "ne": "फागुपूर्णिमा",
+        "en": "Fagu Purnima"
+      },
+      {
+        "ne": "विश्व जल दिवस",
+        "en": "World Day for Water"
+      }
+    ]
+  },
+  "2083-12-09": {
+    "ad": "2027-03-23",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व मौसम दिवस",
+        "en": "World Meteorological Day"
+      },
+      {
+        "ne": "नाला मत्स्येन्द्रनाथ स्नान",
+        "en": "Nala Matsyendranath Snan"
+      }
+    ]
+  },
+  "2083-12-10": {
+    "ad": "2027-03-24",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व क्षयरोग दिवस",
+        "en": "World Tuberculosis Day"
+      }
+    ]
+  },
+  "2083-12-11": {
+    "ad": "2027-03-25",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "नाला मत्स्येन्द्रनाथ रथ यात्रा",
+        "en": "Nala Matsyandra Nath Rath yatra"
+      }
+    ]
+  },
+  "2083-12-12": {
+    "ad": "2027-03-26",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-13": {
+    "ad": "2027-03-27",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "विश्व रंगमञ्च दिवस",
+        "en": "World Theatre Day"
+      },
+      {
+        "ne": "आध्यात्मिक पत्रकार समाज स्थापना दिवस",
+        "en": "Spiritual Journalist Society Foundation Day"
+      },
+      {
+        "ne": "विश्व हिन्दु महासंघ स्थापना",
+        "en": "World Hindu Federation Establishment Day"
+      }
+    ]
+  },
+  "2083-12-14": {
+    "ad": "2027-03-28",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-15": {
+    "ad": "2027-03-29",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-16": {
+    "ad": "2027-03-30",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "शीतलाष्टमी",
+        "en": "Shitalastami"
+      }
+    ]
+  },
+  "2083-12-17": {
+    "ad": "2027-03-31",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-18": {
+    "ad": "2027-04-01",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व मूर्ख दिवस",
+        "en": "April Fool's Day"
+      }
+    ]
+  },
+  "2083-12-19": {
+    "ad": "2027-04-02",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पापमोचनी एकादशी",
+        "en": "Paapmochani Ekadashi"
+      }
+    ]
+  },
+  "2083-12-20": {
+    "ad": "2027-04-03",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "देवपत्तनमा देशोद्धार पूजा",
+        "en": "Devpattane Deshodwar Puja"
+      },
+      {
+        "ne": "शनि प्रदोष व्रत",
+        "en": "Shani Pradosh Brata"
+      }
+    ]
+  },
+  "2083-12-21": {
+    "ad": "2027-04-04",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-22": {
+    "ad": "2027-04-05",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "पिशाच चतुर्दशी (पाहाँ चःह्रे पूजा )",
+        "en": "Pishach Chaturdasi (Pahachare Puja)"
+      },
+      {
+        "ne": "स्वामी शशिधर जयन्ती",
+        "en": "Swami Sashidhar Jayanti"
+      }
+    ]
+  },
+  "2083-12-23": {
+    "ad": "2027-04-06",
+    "week": "Tuesday",
+    "is_holiday": true,
+    "events": [
+      {
+        "ne": "घोडेजात्रा (काठमाडौं उपत्यका मात्र)",
+        "en": "Ghode Jatra (KTM valley only)"
+      },
+      {
+        "ne": "विश्व खेलकूद दिवस",
+        "en": "World Sports Day"
+      }
+    ]
+  },
+  "2083-12-24": {
+    "ad": "2027-04-07",
+    "week": "Wednesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "संवत्सर (श्रीशाके)शुरु",
+        "en": "Sawatsara (Shree Shaakae) Start"
+      },
+      {
+        "ne": "निमको पात खाने",
+        "en": "Eating Neem's Leaves"
+      },
+      {
+        "ne": "ल. पु मत्स्येन्द्रनाथ स्नान (बुंगन्हव)",
+        "en": "La. Pu. Matsyendranath Snan (Bunga Nhawa)"
+      },
+      {
+        "ne": "विश्व स्वास्थ्य दिवस",
+        "en": "World Health Day"
+      }
+    ]
+  },
+  "2083-12-25": {
+    "ad": "2027-04-08",
+    "week": "Thursday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-26": {
+    "ad": "2027-04-09",
+    "week": "Friday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "मत्स्यनारायण मेला",
+        "en": "Matsya Narayan Mela"
+      },
+      {
+        "ne": "मत्स्यजयन्ती (मच्छेगाउं कान्तिपुर )",
+        "en": "Matsyajayanti (Macchegaun Kantipur)"
+      },
+      {
+        "ne": "गौरी व्रत",
+        "en": "Gauri Brata"
+      }
+    ]
+  },
+  "2083-12-27": {
+    "ad": "2027-04-10",
+    "week": "Saturday",
+    "is_holiday": true,
+    "events": []
+  },
+  "2083-12-28": {
+    "ad": "2027-04-11",
+    "week": "Sunday",
+    "is_holiday": false,
+    "events": []
+  },
+  "2083-12-29": {
+    "ad": "2027-04-12",
+    "week": "Monday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "विश्व ज्योतिष महासंघ स्थापना दिवस",
+        "en": "World Astrology Federation Foundation Day"
+      }
+    ]
+  },
+  "2083-12-30": {
+    "ad": "2027-04-13",
+    "week": "Tuesday",
+    "is_holiday": false,
+    "events": [
+      {
+        "ne": "सेतो मत्स्येन्द्रनाथको  रथजात्रा (जवया:)",
+        "en": "Seto Matsyendranath ko Rath Jaatraa (Jawoya:)"
+      },
+      {
+        "ne": "चैते दशैँ (चैत्राष्टमी ब्रत)",
+        "en": "Chaitai Dashain (Chaitrastami Brata)"
+      },
+      {
+        "ne": "चैते दशैँ",
+        "en": "Chaite Dashain"
+      },
+      {
+        "ne": "भक्तपुरमा विश्वध्वज-उत्थान",
+        "en": "Bha Pu Vishwadhoj-uthan"
+      }
+    ]
+  }
+}
+const NEPALI_MONTHS = [
+  '', 'बैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज',
+  'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फाल्गुन', 'चैत'
+];
+const ENGLISH_MONTHS = [
+  '', 'Baishakh', 'Jestha', 'Asar', 'Shrawan', 'Bhadra', 'Ashoj',
+  'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'
+];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_MAP = { Sunday:0, Monday:1, Tuesday:2, Wednesday:3, Thursday:4, Friday:5, Saturday:6 };
+
+let lang = 'en';
+let activeMonth = 0;
+
+// ─── Parse months ───
+function getMonths() {
+  const months = {};
+  for (const [key, val] of Object.entries(DATA)) {
+    const [y, m, d] = key.split('-');
+    const mi = parseInt(m);
+    if (!months[mi]) months[mi] = [];
+    months[mi].push({ bs: key, day: parseInt(d), ...val });
+  }
+  return months;
+}
+
+// ─── Stats ───
+function renderStats() {
+  const all = Object.values(DATA);
+  document.getElementById('s-total').textContent = all.length;
+  document.getElementById('s-holiday').textContent = all.filter(d => d.is_holiday).length;
+  document.getElementById('s-work').textContent = all.filter(d => !d.is_holiday).length;
+  document.getElementById('s-events').textContent = all.reduce((s,d) => s + d.events.length, 0);
+}
+
+// ─── Month nav ───
+function renderMonthNav() {
+  const nav = document.getElementById('month-nav');
+  let html = `<button class="month-btn active" data-month="0">All Months</button>`;
+  for (let i = 1; i <= 12; i++) {
+    html += `<button class="month-btn" data-month="${i}">${NEPALI_MONTHS[i]} <span style="opacity:.6;font-weight:400">${ENGLISH_MONTHS[i]}</span></button>`;
+  }
+  nav.innerHTML = html;
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('.month-btn');
+    if (!btn) return;
+    nav.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeMonth = parseInt(btn.dataset.month);
+    renderCalendar();
+  });
+}
+
+// ─── Language toggle ───
+document.querySelector('.lang-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('.lang-btn');
+  if (!btn || btn.classList.contains('active')) return;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  lang = btn.dataset.lang;
+  renderCalendar();
+});
+
+// ─── Calendar ───
+function renderCalendar() {
+  const container = document.getElementById('calendar-container');
+  const months = getMonths();
+  let html = '';
+
+  const monthsToShow = activeMonth === 0
+    ? Object.keys(months).map(Number).sort((a,b) => a-b)
+    : [activeMonth];
+
+  for (const mi of monthsToShow) {
+    const days = months[mi];
+    if (!days || !days.length) continue;
+
+    const holidaysInMonth = days.filter(d => d.is_holiday).length;
+    const eventsInMonth = days.reduce((s,d) => s + d.events.length, 0);
+
+    html += `<div class="month-section">`;
+    html += `<div class="month-header">
+      <h2>${NEPALI_MONTHS[mi]} — ${ENGLISH_MONTHS[mi]}</h2>
+      <div class="month-stats">${days.length} days · ${holidaysInMonth} holidays · ${eventsInMonth} events</div>
+    </div>`;
+
+    html += `<div class="cal-weekdays">`;
+    for (const wd of WEEKDAYS) html += `<span>${wd}</span>`;
+    html += `</div>`;
+
+    const startOffset = WEEKDAY_MAP[days[0].week];
+    html += `<div class="cal-grid">`;
+
+    for (let i = 0; i < startOffset; i++) html += `<div class="day-cell empty"></div>`;
+
+    for (const day of days) {
+      const isSat = day.week === 'Saturday';
+      const isHol = day.is_holiday;
+      const cls = isHol && isSat ? 'saturday' : isHol ? 'holiday' : isSat ? 'saturday' : '';
+
+      const adParts = day.ad.split('-');
+      const adShort = `${adParts[1]}/${adParts[2]}`;
+
+      let evHtml = '';
+      if (day.events.length > 0) {
+        evHtml = '<div class="event-list">';
+        for (let i = 0; i < day.events.length; i++) {
+          const ev = day.events[i];
+          const name = lang === 'ne' ? (ev.ne || ev.en) : (ev.en || ev.ne);
+          const isFirst = i === 0 && isHol;
+          evHtml += `<div class="event-item${isFirst ? ' hol-evt' : ''}">${name}</div>`;
+        }
+        evHtml += '</div>';
+      }
+
+      html += `
+        <div class="day-cell ${cls}">
+          <div class="day-top">
+            <span class="day-num">${day.day}</span>
+            <span class="day-ad">${adShort}</span>
+          </div>
+          ${evHtml}
+        </div>`;
+    }
+
+    html += `</div></div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+// ─── Init ───
+renderStats();
+renderMonthNav();
+renderCalendar();
+</script>
+</body>
+</html>
